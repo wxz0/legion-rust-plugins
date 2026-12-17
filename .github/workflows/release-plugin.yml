@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v6.0.3
         with:
           repository: wxz0/Legion_Rust
-          ref: game-scheduler-release
+          ref: main
           path: host
           persist-credentials: false
       - name: Build and test the SDK checker
@@ -33,7 +33,7 @@ jobs:
         working-directory: host
         run: |
           cargo build --locked -p legion-cli
-          cargo test --locked -p legion-plugin discovery::tests
+          cargo test --locked -p legion-plugin discovery::tests -- --include-ignored
       - name: Validate, sign and publish
         env:
           GH_TOKEN: ${{ github.token }}

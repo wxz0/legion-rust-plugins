@@ -7,6 +7,7 @@ Plugins remain disabled until the user grants the declared permission.
 
 - `plugins/official` contains plugins maintained with Legion Rust.
 - `plugins/community` accepts source contributions for review.
+- `plugins/examples` contains local development examples, including a legacy event plugin and a declarative UI plugin.
 - `templates` contains examples for discovery and development event plugins.
 
 ## License
@@ -22,7 +23,7 @@ Set the repository's finalized `LICENSE`. Create the protected
 its PEM private key in the `LEGION_PLUGIN_SIGNING_KEY` secret. Embed the
 same public key when building Legion Rust.
 
-The host is checked out from the public `wxz0/Legion_Rust` repository.
+The host is checked out from the `main` branch of the public `wxz0/Legion_Rust` repository. The host repository maintains the [Lua plugin SDK documentation](https://github.com/wxz0/Legion_Rust/blob/main/docs/plugin-sdk/README.md).
 To run the Windows host tests on reviewed pushes, set the repository variable
 `LEGION_HOST_VALIDATION=enabled` and configure the `host-validation` environment.
 Public pull requests run the source and Lua syntax checks.
@@ -37,3 +38,8 @@ exact catalog bytes against the signature.
 For local checks, build the current LegionCLI from the main repository and
 run `scripts/pack-plugin.ps1` without `-Sign`, then
 `scripts/verify-artifacts.ps1 -Unsigned` on the resulting directory.
+
+From the host repository, set `LEGION_SCANNER_FIXTURE_DIR` to the absolute path
+of `plugins/official/game-library-scanner` in this repository and run
+`cargo test --locked -p legion-plugin discovery::tests -- --include-ignored`
+to validate the official scanner against the host.
