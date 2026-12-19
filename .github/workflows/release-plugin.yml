@@ -34,6 +34,11 @@ jobs:
         run: |
           cargo build --locked -p legion-cli
           cargo test --locked -p legion-plugin discovery::tests -- --include-ignored
+      - name: Check Gitee publishing credentials
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:GITEE_TOKEN)) { throw 'Configure the GITEE_TOKEN secret before publishing plugins.' }
       - name: Validate, sign and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,3 +51,15 @@ jobs:
           $plugins = @(Get-Item "plugins/official/$id","plugins/community/$id" -ErrorAction SilentlyContinue)
           if ($plugins.Count -ne 1) { throw 'Plugin tag must identify exactly one reviewed plugin.' }
           ./scripts/publish-plugin.ps1 -Directory $plugins[0].FullName -CLI (Resolve-Path host/target/debug/LegionCLI.exe).Path -Tag $tag -Repository $env:GITHUB_REPOSITORY
+      - name: Sync plugin release and catalog to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_PLUGIN_REPOSITORY: ${{ vars.GITEE_PLUGIN_REPOSITORY || 'cxzwn/legion-rust-plugins' }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $package = (Resolve-Path dist/package).Path
+          $catalog = (Resolve-Path dist/catalog).Path
+          & host/scripts/sync-gitee-release.ps1 -Tag $tag -GiteeRepository $env:GITEE_PLUGIN_REPOSITORY -Token $env:GITEE_TOKEN -Directory $package -Assets @(
+            (Get-ChildItem -LiteralPath $package -File | ForEach-Object Name)
+          )
+          & host/scripts/sync-gitee-release.ps1 -Tag catalog -GiteeRepository $env:GITEE_PLUGIN_REPOSITORY -Token $env:GITEE_TOKEN -Directory $catalog -Assets @('catalog.json', 'catalog.sig')
