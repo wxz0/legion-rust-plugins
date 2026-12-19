@@ -9,12 +9,15 @@ function paths.file_name(path)
 end
 
 function paths.child(name)
-    return name ~= "" and name ~= "." and name ~= ".."
+    return type(name) == "string" and name ~= "" and name ~= "." and name ~= ".."
         and not name:find('[\\/:*?"<>|]') and not name:find("%c")
         and not name:find("[ .]$")
 end
 
 function paths.executable(root, value)
+    if type(root) ~= "string" or type(value) ~= "string" then
+        return nil
+    end
     local path = value:gsub("\\", "/")
     local base = root:gsub("\\", "/"):gsub("/+$", "") .. "/"
     if path:sub(1, #base):lower() == base:lower() then

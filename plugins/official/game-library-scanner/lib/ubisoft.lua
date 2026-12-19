@@ -2,14 +2,24 @@ local paths = legion.include("lib/paths.lua")
 
 return {
     scan = function()
-        for _, game in ipairs(legion.registered_installs()) do
-            if legion.approve_root(game.directory) then
-                local title = paths.file_name(game.directory)
-                local executable = game.executable and paths.executable(game.directory, game.executable)
+        local entries = legion.registry.enum_subkeys(
+            "HKLM",
+            "SOFTWARE\\Ubisoft\\Launcher\\Installs",
+            { "InstallDir", "Executable" },
+            "both"
+        )
+        for _, entry in ipairs(entries) do
+            local values = entry.values or {}
+            local directory = values.InstallDir
+            if type(directory) == "string" and directory ~= "" and legion.approve_root(directory) then
+                local title = paths.file_name(directory)
+                local raw_exe = values.Executable
+                local executable = type(raw_exe) == "string" and raw_exe ~= ""
+                    and paths.executable(directory, raw_exe) or nil
                 if executable then
-                    legion.candidate(executable, title, game.id)
-                elseif not game.executable then
-                    paths.offer_executables(game.directory, title, game.id)
+                    legion.candidate(executable, title, entry.name)
+                elseif type(raw_exe) ~= "string" or raw_exe == "" then
+                    paths.offer_executables(directory, title, entry.name)
                 end
             end
         end

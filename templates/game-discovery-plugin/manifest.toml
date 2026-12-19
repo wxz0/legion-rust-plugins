@@ -1,7 +1,13 @@
 id = "example-discovery"
-version = "0.1.0"
-host_version = 2
+name = "示例游戏发现"
+version = "0.2.0"
+host_version = 3
 kind = "game_discovery"
 trust_tier = "community"
+ui_slots = ["game_scheduler.discovery"]
 permissions = ["game_discovery_read"]
-sources = ["custom_dir"]
+
+[[providers]]
+id = "custom_dir"
+label = "示例目录"
+default_enabled = true

@@ -1,14 +1,19 @@
 # Legion Rust plugin registry
 
-Legion Rust installs the game's library scanner from signed GitHub Release
-assets. The scanner supports Steam, Epic Games Store, EA app, Ubisoft Connect
-and player-selected library directories.
-Plugins remain disabled until the user grants the declared permission.
+Legion Rust installs plugins (game discovery scanners, declarative UI extensions,
+and event automations) from signed GitHub Release assets using Lua Plugin SDK v3
+(`host_version = 3`). The official `game-library-scanner` supports Steam, Epic
+Games Store, EA app, Ubisoft Connect, WeGame, and user-selected library directories, and
+renders its own configuration UI via declarative `game_scheduler.discovery`
+controls and isolated `legion.storage`.
+
+Plugins remain disabled until the user explicitly grants the declared permissions,
+read-only registry hints, and well-known directories.
 
 - `plugins/official` contains plugins maintained with Legion Rust.
 - `plugins/community` accepts source contributions for review.
-- `plugins/examples` contains local development examples, including a legacy event plugin and a declarative UI plugin.
-- `templates` contains examples for discovery and development event plugins.
+- `plugins/examples` contains local development examples (`quick-controls` v3 declarative UI + KV storage, and `battery-quiet` event script).
+- `templates` contains starter templates for v3 discovery+UI plugins and event scripts.
 
 ## License
 
@@ -23,7 +28,7 @@ Set the repository's finalized `LICENSE`. Create the protected
 its PEM private key in the `LEGION_PLUGIN_SIGNING_KEY` secret. Embed the
 same public key when building Legion Rust.
 
-The host is checked out from the `main` branch of the public `wxz0/Legion_Rust` repository. The host repository maintains the [Lua plugin SDK documentation](https://github.com/wxz0/Legion_Rust/blob/main/docs/plugin-sdk/README.md).
+The host is checked out from the `main` branch of the public `wxz0/Legion_Rust` repository. The host repository maintains the [Lua plugin SDK v3 documentation](https://github.com/wxz0/Legion_Rust/blob/main/docs/plugin-sdk/README.md).
 To run the Windows host tests on reviewed pushes, set the repository variable
 `LEGION_HOST_VALIDATION=enabled` and configure the `host-validation` environment.
 Public pull requests run the source and Lua syntax checks.

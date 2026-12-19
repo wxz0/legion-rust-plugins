@@ -1,8 +1,8 @@
 id = "quick-controls"
-version = "1.0.0"
-host_version = 2
-kind = "event"
-title = "快捷控制"
+name = "快捷控制"
+version = "2.0.0"
+host_version = 3
+kind = "plugin"
 trust_tier = "development"
-ui_slots = ["sidebar", "dashboard"]
+ui_slots = ["sidebar", "dashboard", "automation"]
 permissions = ["read_state", "set_performance", "set_conservation"]

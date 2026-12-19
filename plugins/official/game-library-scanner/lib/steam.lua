@@ -123,13 +123,30 @@ end
 function steam.scan()
     local libraries, seen = {}, {}
     local function add(path)
+        if type(path) ~= "string" or path == "" then
+            return
+        end
         local key = path:gsub(backslash, "/"):gsub("/+$", ""):lower()
         if not seen[key] then
             seen[key] = true
             libraries[#libraries + 1] = path
         end
     end
+
+    local seeds = {}
+    local hkcu_path = legion.registry.read_string("HKCU", "Software\\Valve\\Steam", "SteamPath")
+    if type(hkcu_path) == "string" and hkcu_path ~= "" and legion.approve_root(hkcu_path) then
+        seeds[#seeds + 1] = hkcu_path
+    end
+    local hklm_path = legion.registry.read_string("HKLM", "SOFTWARE\\Valve\\Steam", "InstallPath", "both")
+    if type(hklm_path) == "string" and hklm_path ~= "" and legion.approve_root(hklm_path) then
+        seeds[#seeds + 1] = hklm_path
+    end
     for _, root in ipairs(legion.roots()) do
+        seeds[#seeds + 1] = root
+    end
+
+    for _, root in ipairs(seeds) do
         add(root)
         local file = parse(legion.read_text(root .. "/steamapps/libraryfolders.vdf"))
         if file and type(file.libraryfolders) == "table" then

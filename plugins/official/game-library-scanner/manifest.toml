@@ -1,7 +1,76 @@
 id = "game-library-scanner"
-version = "1.0.0"
-host_version = 2
+name = "游戏库扫描"
+version = "2.0.0"
+host_version = 3
 kind = "game_discovery"
 trust_tier = "official"
+ui_slots = ["game_scheduler.discovery"]
 permissions = ["game_discovery_read"]
-sources = ["steam", "epic", "ea", "ubisoft", "custom_dir"]
+
+[[providers]]
+id = "steam"
+label = "Steam"
+default_enabled = true
+file_extensions = ["vdf", "acf"]
+well_known_roots = [
+    "C:\\Program Files (x86)\\Steam",
+    "C:\\Program Files\\Steam",
+]
+registry_hints = [
+    { hive = "HKCU", path = "Software\\Valve\\Steam", values = ["SteamPath"] },
+    { hive = "HKLM", path = "SOFTWARE\\Valve\\Steam", values = ["InstallPath"], wow64 = "both" },
+]
+
+[[providers]]
+id = "epic"
+label = "Epic Games Store"
+default_enabled = true
+file_extensions = ["item"]
+well_known_roots = [
+    "%ProgramData%\\Epic\\EpicGamesLauncher\\Data\\Manifests",
+]
+
+[[providers]]
+id = "ea"
+label = "EA app"
+default_enabled = true
+file_extensions = ["xml"]
+well_known_roots = [
+    "C:\\Program Files\\EA Games",
+    "C:\\Program Files (x86)\\Origin Games",
+]
+
+[[providers]]
+id = "ubisoft"
+label = "Ubisoft Connect"
+default_enabled = true
+registry_enum_hints = [
+    { hive = "HKLM", path = "SOFTWARE\\Ubisoft\\Launcher\\Installs", values = ["InstallDir", "Executable"], wow64 = "both" },
+]
+
+[[providers]]
+id = "wegame"
+label = "WeGame"
+default_enabled = true
+file_extensions = ["json"]
+well_known_roots = [
+    "C:\\WeGameApps",
+    "D:\\WeGameApps",
+    "E:\\WeGameApps",
+    "F:\\WeGameApps",
+    "C:\\Program Files (x86)\\WeGameApps",
+    "C:\\Program Files\\WeGameApps",
+]
+registry_hints = [
+    { hive = "HKCU", path = "Software\\Tencent\\WeGame", values = ["GameInstallPath", "InstallPath", "app_path", "Path"] },
+    { hive = "HKLM", path = "SOFTWARE\\Tencent\\WeGame", values = ["InstallPath", "app_path", "Path"], wow64 = "both" },
+    { hive = "HKCU", path = "Software\\Tencent\\TGP", values = ["InstallPath", "app_path"] },
+]
+registry_enum_hints = [
+    { hive = "HKCU", path = "Software\\Rail", values = ["InstallPath", "setup", "setup_x64", "ExePath", "Name", "DisplayName"] },
+]
+
+[[providers]]
+id = "custom_dir"
+label = "自选目录"
+default_enabled = false
