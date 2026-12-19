@@ -40,6 +40,18 @@ the signed `catalog` release. The catalog and its signature are separate
 GitHub attachments. Clients must accept the pair only after verifying the
 exact catalog bytes against the signature.
 
+Deploy the host mirror scripts to `wxz0/Legion_Rust` on `main` first.
+After GitHub publication, two independent jobs mirror the package and catalog
+to Gitee and optionally request an immediate R2 sync from the host. Set
+`GITEE_TOKEN` in this repository or its `plugins-release` environment.
+For immediate sync, add `LEGION_HOST_DISPATCH_TOKEN` there as well.
+The dispatch token needs Contents read/write on the host
+repository only. Keep R2 credentials in the host repository.
+
+Check **Mirror published releases to Gitee and R2** in the host repository
+for the upload result. The host also checks the catalog and signature every
+30 minutes and backfills published plugins if the R2 catalog is stale or missing.
+
 For local checks, build the current LegionCLI from the main repository and
 run `scripts/pack-plugin.ps1` without `-Sign`, then
 `scripts/verify-artifacts.ps1 -Unsigned` on the resulting directory.

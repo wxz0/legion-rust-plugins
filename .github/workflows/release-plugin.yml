@@ -34,11 +34,6 @@ jobs:
         run: |
           cargo build --locked -p legion-cli
           cargo test --locked -p legion-plugin discovery::tests -- --include-ignored
-      - name: Check Gitee publishing credentials
-        env:
-          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:GITEE_TOKEN)) { throw 'Configure the GITEE_TOKEN secret before publishing plugins.' }
       - name: Validate, sign and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,27 +46,46 @@ jobs:
           $plugins = @(Get-Item "plugins/official/$id","plugins/community/$id" -ErrorAction SilentlyContinue)
           if ($plugins.Count -ne 1) { throw 'Plugin tag must identify exactly one reviewed plugin.' }
           ./scripts/publish-plugin.ps1 -Directory $plugins[0].FullName -CLI (Resolve-Path host/target/debug/LegionCLI.exe).Path -Tag $tag -Repository $env:GITHUB_REPOSITORY
-      - name: Sync plugin release and catalog to Gitee
+
+  gitee:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: plugins-release
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          repository: wxz0/Legion_Rust
+          ref: main
+          persist-credentials: false
+      - name: Mirror plugin package and catalog to Gitee
+        shell: pwsh
         env:
+          GH_TOKEN: ${{ github.token }}
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
           GITEE_PLUGIN_REPOSITORY: ${{ vars.GITEE_PLUGIN_REPOSITORY || 'cxzwn/legion-rust-plugins' }}
-        run: |
-          $tag = $env:GITHUB_REF_NAME
-          $package = (Resolve-Path dist/package).Path
-          $catalog = (Resolve-Path dist/catalog).Path
-          & host/scripts/sync-gitee-release.ps1 -Tag $tag -GiteeRepository $env:GITEE_PLUGIN_REPOSITORY -Token $env:GITEE_TOKEN -Directory $package -Assets @(
-            (Get-ChildItem -LiteralPath $package -File | ForEach-Object Name)
-          )
-          & host/scripts/sync-gitee-release.ps1 -Tag catalog -GiteeRepository $env:GITEE_PLUGIN_REPOSITORY -Token $env:GITEE_TOKEN -Directory $catalog -Assets @('catalog.json', 'catalog.sig')
+        run: ./scripts/sync-published-release.ps1 -Scope plugins -Destination gitee -Tag $env:GITHUB_REF_NAME
+
+  notify-r2:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: plugins-release
+    steps:
       - name: Trigger host R2 mirror
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.LEGION_HOST_DISPATCH_TOKEN }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:GH_TOKEN)) { throw 'Configure the LEGION_HOST_DISPATCH_TOKEN secret before publishing plugins.' }
+          if ([string]::IsNullOrWhiteSpace($env:GH_TOKEN)) {
+            Write-Host '::notice::No dispatch token configured. The host checks for plugin updates every 30 minutes.'
+            exit 0
+          }
           $body = @{
             event_type = 'plugin-release'
-            client_payload = @{
-              tag = $env:GITHUB_REF_NAME
-            }
+            client_payload = @{ tag = $env:GITHUB_REF_NAME }
           } | ConvertTo-Json -Compress
-          $body | gh api --method POST repos/wxz0/Legion_Rust/dispatches --input -
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            $body | gh api --method POST repos/wxz0/Legion_Rust/dispatches --input -
+            if ($LASTEXITCODE -eq 0) { break }
+            if ($attempt -eq 3) { throw 'Failed to notify the host R2 mirror.' }
+            Start-Sleep -Seconds (5 * $attempt)
+          }
