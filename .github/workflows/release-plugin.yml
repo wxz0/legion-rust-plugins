@@ -63,3 +63,15 @@ jobs:
             (Get-ChildItem -LiteralPath $package -File | ForEach-Object Name)
           )
           & host/scripts/sync-gitee-release.ps1 -Tag catalog -GiteeRepository $env:GITEE_PLUGIN_REPOSITORY -Token $env:GITEE_TOKEN -Directory $catalog -Assets @('catalog.json', 'catalog.sig')
+      - name: Trigger host R2 mirror
+        env:
+          GH_TOKEN: ${{ secrets.LEGION_HOST_DISPATCH_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:GH_TOKEN)) { throw 'Configure the LEGION_HOST_DISPATCH_TOKEN secret before publishing plugins.' }
+          $body = @{
+            event_type = 'plugin-release'
+            client_payload = @{
+              tag = $env:GITHUB_REF_NAME
+            }
+          } | ConvertTo-Json -Compress
+          $body | gh api --method POST repos/wxz0/Legion_Rust/dispatches --input -
