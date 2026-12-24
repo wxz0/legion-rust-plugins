@@ -17,7 +17,7 @@ return {
                 local executable = type(raw_exe) == "string" and raw_exe ~= ""
                     and paths.executable(directory, raw_exe) or nil
                 if executable then
-                    legion.candidate(executable, title, entry.name)
+                    legion.candidate(executable, title, entry.name, { verified = true })
                 elseif type(raw_exe) ~= "string" or raw_exe == "" then
                     paths.offer_executables(directory, title, entry.name)
                 end

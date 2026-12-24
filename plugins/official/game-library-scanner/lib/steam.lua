@@ -83,7 +83,8 @@ end
 
 local function scan_manifest(apps, name)
     local id = name:match("^appmanifest_(%d+)%.acf$")
-    if id == nil then
+    local app_id = tonumber(id)
+    if app_id == nil or app_id < 1 or app_id > 4294967295 then
         return
     end
     local document = parse(legion.read_text(apps .. "/" .. name))

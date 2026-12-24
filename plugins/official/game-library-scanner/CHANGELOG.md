@@ -1,5 +1,10 @@
 # Game Library Scanner
 
+## 2.1.0
+
+- Mark explicit Epic, EA, Ubisoft Connect and WeGame launch paths as verified for host classification.
+- Discover Steam games from libraryfolders.vdf and app manifests, including the Hunt: Showdown executable hint. Steam, directory scans and custom folders submit unverified candidates.
+
 ## 2.0.0
 
 - Migrate to Lua Plugin SDK v3 (`host_version = 3`) with declarative `[[providers]]`, `registry_hints`, `registry_enum_hints`, and `well_known_roots`.

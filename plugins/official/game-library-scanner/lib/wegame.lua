@@ -156,14 +156,14 @@ local function scan_game_dir(directory, hint_title, hint_id, hint_exes, seen_dir
     if hint_exes then
         for _, raw in ipairs(hint_exes) do
             local executable = paths.executable(directory, raw)
-            if executable and legion.candidate(executable, title, id) then
+            if executable and legion.candidate(executable, title, id, { verified = true }) then
                 offered = true
             end
         end
     end
     if not offered and meta and meta.exe then
         local executable = paths.executable(directory, meta.exe)
-        if executable and legion.candidate(executable, title, id) then
+        if executable and legion.candidate(executable, title, id, { verified = true }) then
             offered = true
         end
     end

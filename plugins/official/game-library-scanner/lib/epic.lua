@@ -23,7 +23,7 @@ local function scan_item(item_path)
         local title = (type(data.DisplayName) == "string" and data.DisplayName ~= "")
             and data.DisplayName or paths.file_name(directory)
         local id = type(data.AppName) == "string" and data.AppName ~= "" and data.AppName or nil
-        legion.candidate(executable, title, id)
+        legion.candidate(executable, title, id, { verified = true })
     end
 end
 

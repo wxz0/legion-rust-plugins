@@ -48,7 +48,7 @@ local function scan_install(directory)
         for _, value in ipairs(state.executables) do
             local relative = value:gsub("^%[[Ii][Nn][Ss][Tt][Aa][Ll][Ll][Dd][Ii][Rr]%][/\\]*", "")
             local executable = paths.executable(directory, relative)
-            if executable and legion.candidate(executable, title, state.id) then
+            if executable and legion.candidate(executable, title, state.id, { verified = true }) then
                 offered = offered + 1
             end
         end
